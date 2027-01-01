@@ -1,7 +1,7 @@
 {{ define "main" }}
-{{- /* Wrap the paragraph before a code block, so that it can stay in view beside it */ -}}
-{{- $content := .Content | replaceRE `(?m)^<p>((?:[^<]|<[^/]|</[^p])*)</p>\n<div class="highlight">` `<div class="step"><p>$1</p></div>
-<div class="highlight">` | safeHTML -}}
+{{- /* Wrap the paragraph before a code block or an equation, so that it can stay in view beside it */ -}}
+{{- $content := .Content | replaceRE `(?m)^<p>((?:[^<]|<[^/]|</[^p])*)</p>\n<div class="(highlight|math)">` `<div class="step"><p>$1</p></div>
+<div class="$2">` | safeHTML -}}
 <article>
   <header class="top">
     <h1>{{ .Title }}</h1>

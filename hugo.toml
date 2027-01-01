@@ -19,6 +19,12 @@ posts = "/:contentbasename/"
 [markup.goldmark.renderer]
 unsafe = true                         # posts may contain raw HTML
 
+[markup.goldmark.extensions.passthrough]
+enable = true                         # math: \( inline \) and $$ block $$
+[markup.goldmark.extensions.passthrough.delimiters]
+block = [['$$', '$$'], ['\[', '\]']]
+inline = [['\(', '\)']]
+
 [markup.highlight]
 noClasses = false                     # colours live in assets/main.css
 
