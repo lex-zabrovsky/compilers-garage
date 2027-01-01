@@ -1,0 +1,30 @@
+baseURL = "https://lex-zabrovsky.github.io/compilers-garage/"
+locale = "en"
+title = "The Compiler's Garage"
+uglyURLs = true                       # keeps the old addresses: /2025-07-21-setup-haproxy-ingress.html
+disableKinds = ["taxonomy", "term"]
+
+[outputs]
+section = ["html"]                  # one RSS feed, for the whole site
+
+[params]
+author = "Lex Zabrovsky"
+tagline = "a personal blog"
+description = "Notes by Lex Zabrovsky on DevOps, Kubernetes and building reliable systems."
+latest = 4                            # posts on the home page
+
+[permalinks.page]
+posts = "/:contentbasename/"
+
+[markup.goldmark.renderer]
+unsafe = true                         # posts may contain raw HTML
+
+[markup.highlight]
+noClasses = false                     # colours live in assets/main.css
+
+[markup.tableOfContents]
+startLevel = 2
+endLevel = 3
+
+[caches.images]
+dir = ":cacheDir/images"

@@ -1,4 +1,6 @@
-*.html
+public/
+resources/
+.hugo_build.lock
 
 # local agent session metadata
 .zcode/

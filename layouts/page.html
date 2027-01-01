@@ -1,0 +1,20 @@
+{{ define "main" }}
+{{- /* Wrap the paragraph before a code block, so that it can stay in view beside it */ -}}
+{{- $content := .Content | replaceRE `(?m)^<p>((?:[^<]|<[^/]|</[^p])*)</p>\n<div class="highlight">` `<div class="step"><p>$1</p></div>
+<div class="highlight">` | safeHTML -}}
+<article>
+  <header class="top">
+    <h1>{{ .Title }}</h1>
+    {{ with .Params.subtitle }}<p class="sub">{{ . }}</p>{{ end }}
+    <p class="fnt"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time> · {{ or .Params.author site.Params.author }} · {{ .ReadingTime }} min</p>
+  </header>
+  {{ if in .TableOfContents "<li>" }}
+  <details class="toc"><summary>On this page</summary>{{ .TableOfContents }}</details>
+  {{ end }}
+  <div class="prose article">{{ $content }}</div>
+</article>
+<nav class="next" aria-label="More posts">
+  {{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><span class="lbl">older</span>{{ .Title }}</a>{{ end }}
+  {{ with .NextInSection }}<a class="newer" href="{{ .RelPermalink }}"><span class="lbl">newer</span>{{ .Title }}</a>{{ end }}
+</nav>
+{{ end }}

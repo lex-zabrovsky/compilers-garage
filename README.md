@@ -1,57 +1,48 @@
 # The Compiler's Garage
 
-A personal blog by Lex Zabrovsky exploring quantum physics, and building reliable systems. 
+Lex Zabrovsky's blog: <https://lex-zabrovsky.github.io/compilers-garage/>
 
-https://lex-zabrovsky.github.io/compilers-garage/
+Built with [Hugo](https://gohugo.io/installation/), one program with nothing else to install. There is no JavaScript on the site.
 
-## Overview
+## Write
 
-I'm a DevOps engineer and former quantum physics researcher. This blog shares my journey through technology's frontiers.
+Add `content/posts/YYYY-MM-DD-slug.md`:
 
-### Latest Posts
+```markdown
+---
+title: "Post title"
+subtitle: "Optional second line"
+date: 2027-01-01
+---
 
-- [Deployment of HAProxy on Bare-Metal Kubernetes](https://lex-zabrovsky.github.io/compilers-garage/2025-07-21-setup-haproxy-ingress.html)
-- [OpenSearch Node Deployment Manual](https://lex-zabrovsky.github.io/compilers-garage/2025-07-01-opensearch-deployment.html)
-- And more...
-
-## Install
-
-The blog's styling is available as a reusable CSS library:
-
-```
-npm install @owickstrom/the-monospace-web
+Text starts here. The title is added for you.
 ```
 
-## Usage
+The home page, the archive, the contents list and the RSS feed update themselves.
 
-Link the CSS in your HTML for monospace styling:
+- **Photos:** make a folder `content/posts/YYYY-MM-DD-slug/` with the post as `index.md` and the images beside it, then write `![Caption](photo.jpg)`. Smaller sizes are made during the build.
+- **Notes:** start a quote with `> [!NOTE]`.
 
-```html
-<link rel="stylesheet" href="node_modules/@owickstrom/the-monospace-web/dist/reset.css">
-<link rel="stylesheet" href="node_modules/@owickstrom/the-monospace-web/dist/index.css">
+## Preview and build
+
+```sh
+hugo server   # live preview at http://localhost:1313/compilers-garage/
+hugo          # builds the site into public/
 ```
 
-## Build
+With Nix and nothing installed: `nix run nixpkgs#hugo -- server`.
 
-To generate the blog's HTML from Markdown:
+## Publish
 
-```
-nix develop -extra-experimental-features nix-command --extra-experimental-features flakes
-make
-```
+A push to `main` builds and deploys to GitHub Pages (`.github/workflows/deploy.yml`). The Hugo version is set there.
 
-Adding a new post is just a matter of dropping a `YYYY-MM-DD-slug.md` file into
-`demo/_posts/`. The next `make` regenerates the "Latest Posts" list on the home
-page and the full archive on the blog index automatically — the post lists are
-generated from frontmatter titles and the filename date prefix by
-`scripts/generate-index.sh`, so the two index pages never need manual editing.
+## Where things are
 
-## Run
-
-```
-live-server --host 127.0.0.1 --port 8081
-```
-
-## License
+| Path | What |
+| --- | --- |
+| `hugo.toml` | Site name, address and settings |
+| `content/` | Posts and the home page text |
+| `layouts/` | Page templates; `_markup/` holds images, notes, headings and tables |
+| `assets/main.css` | The whole style; colours are at the top |
 
 [MIT](LICENSE.md)

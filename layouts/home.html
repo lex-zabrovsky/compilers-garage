@@ -1,0 +1,11 @@
+{{ define "main" }}
+<header class="top"><h1>Welcome!</h1></header>
+<div class="split">
+  <div class="prose">{{ .Content }}</div>
+  <section>
+    <h2 class="lbl">latest posts</h2>
+    {{ partial "post-list.html" (first site.Params.latest site.RegularPages.ByDate.Reverse) }}
+    <p><a class="link" href="{{ (site.GetPage "/posts").RelPermalink }}">View all posts →</a></p>
+  </section>
+</div>
+{{ end }}

@@ -1,0 +1,9 @@
+{{ define "main" }}
+<header class="top"><h1>{{ .Title }}</h1></header>
+{{ range .RegularPages.GroupByDate "2006" }}
+<section class="split">
+  <h2>{{ .Key }}</h2>
+  {{ partial "post-list.html" .Pages }}
+</section>
+{{ end }}
+{{ end }}

@@ -1,0 +1,5 @@
+{{- if eq .Type "alert" -}}
+<div class="notice" role="note"><p class="lbl">{{ or .AlertTitle .AlertType }}</p>{{ .Text }}</div>
+{{- else -}}
+<blockquote>{{ .Text }}</blockquote>
+{{- end }}
