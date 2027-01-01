@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{- /* Wrap the paragraph before a code block or an equation, so that it can stay in view beside it */ -}}
-{{- $content := .Content | replaceRE `(?m)^<p>((?:[^<]|<[^/]|</[^p])*)</p>\n<div class="(highlight|math)">` `<div class="step"><p>$1</p></div>
+{{- $content := partial "stages.html" .Content | replaceRE `(?m)^<p>((?:[^<]|<[^/]|</[^p])*)</p>\n<div class="(highlight|math)">` `<div class="step"><p>$1</p></div>
 <div class="$2">` | safeHTML -}}
 <article>
   <header class="top">

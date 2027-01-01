@@ -218,7 +218,8 @@ function mount(figure) {
   const lattice = new Lattice(...config.shape, energies);
   const view = { yaw: 0.7, pitch: 0.5 };
   const runs = [];
-  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let playing = !still.matches;
   let visible = false, queued = false, previous = 0, owed = 0;
 
   const redraw = (source) => draws.forEach((_, i) => (draws[i] = source()));
@@ -303,9 +304,19 @@ function mount(figure) {
     previous = 0;
     schedule();
   });
-  figure.parentElement.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-w]');
+  const stage = figure.closest('.stage');
+  stage.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-w]');
     if (button) setW(button.dataset.w);
+  });
+  // The reader reached another part of the text. Nothing starts moving by itself under reduced motion.
+  stage.addEventListener('part', ({ detail: { w, log } }) => {
+    if (w === undefined) return;
+    $('log').checked = log === 'true';
+    if (Number(w) === Number($('w').value)) return schedule();
+    $('w').value = w;
+    playing = !still.matches;
+    restart();
   });
 
   if (config.d === 3) {

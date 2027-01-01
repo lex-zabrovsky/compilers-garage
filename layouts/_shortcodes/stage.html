@@ -1,0 +1,8 @@
+{{- /* Text in parts, with the equation, code, table or figure of the current part held in view. See README. */ -}}
+{{- .Page.Store.Set "stage" true -}}
+<div class="stage">
+
+{{ .Inner }}
+
+<div class="stage-end" hidden></div>
+</div>

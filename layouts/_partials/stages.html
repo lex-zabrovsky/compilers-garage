@@ -1,0 +1,18 @@
+{{- /* Splits every stage of a post into its text and one panel that stays in view. Takes and returns HTML. */ -}}
+{{- $html := . -}}
+{{- range $stage := findRE `(?s)<div class="stage">.*?<div class="stage-end" hidden></div>\s*</div>` $html -}}
+  {{- $story := "" -}}{{- $views := "" -}}{{- $view := -1 -}}
+  {{- range $i, $part := findRE `(?s)<section class="part".*?</section>` $stage -}}
+    {{- $found := findRE `(?s)<div class="(?:math|highlight|wrap)">.*?</div>|<figure data-live.*?</figure>` $part -}}
+    {{- range $found }}{{ $part = replace $part . "" 1 }}{{ end -}}
+    {{- $on := cond (eq $i 0) " data-active" "" -}}
+    {{- if $found -}}
+      {{- $view = add $view 1 -}}
+      {{- $views = printf "%s<div class=\"view\"%s>%s</div>\n" $views $on (delimit $found "\n") -}}
+    {{- end -}}
+    {{- if lt $view 0 }}{{ errorf "the first part of a stage needs an equation, code, a table or a figure: %s" (truncate 80 (plainify $part)) }}{{ end -}}
+    {{- $story = print $story (replace $part `<section class="part"` (printf `<section class="part" data-view="%d"%s` $view $on) 1) "\n" -}}
+  {{- end -}}
+  {{- $html = replace $html $stage (printf "<div class=\"stage\">\n<div class=\"story\">\n%s</div>\n<div class=\"panel\">\n%s</div>\n</div>" $story $views) 1 -}}
+{{- end -}}
+{{- return $html -}}

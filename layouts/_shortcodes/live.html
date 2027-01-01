@@ -1,8 +1,7 @@
-{{- /* A live figure with the text that explains it beside it. Use as {{% live "square" %}} text {{% /live %}} */ -}}
+{{- /* A live figure, for the first part of a stage: {{% live "square" 2 %}} starts it at W = 2 */ -}}
 {{- $cube := eq (.Get 0) "cube" -}}
 {{- $max := cond $cube 30 20 -}}
-{{- $w := .Get "w" | default (.Get 1) | default 2 -}}
-<section class="live">
+{{- $w := .Get 1 | default 0 -}}
 <figure data-live="{{ .Get 0 }}">
 <canvas data-part="map" role="img"{{ if $cube }} class="turn" tabindex="0"{{ end }} aria-label="{{ if $cube }}Cloud of probability on a 21 by 21 by 21 lattice. Drag or use the arrow keys to turn it.{{ else }}Map of probability on a 61 by 61 lattice.{{ end }}"></canvas>
 <div class="readout"><span>time <b data-part="time">0</b></span><span>sites in use <b data-part="sites">1</b></span><span>radius <b data-part="radius">0</b></span></div>
@@ -12,9 +11,3 @@
 <span hidden><i data-part="data"></i><i data-part="dim"></i><i data-part="line"></i></span>
 <noscript><p class="fnt">This figure is computed in your browser and needs JavaScript.</p></noscript>
 </figure>
-<div class="text">
-
-{{ .Inner }}
-
-</div>
-</section>

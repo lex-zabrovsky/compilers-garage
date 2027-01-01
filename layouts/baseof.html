@@ -29,6 +29,11 @@
 <script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
 {{- end }}
 {{- end }}
+{{- if and .IsPage (.Store.Get "stage") }}
+{{- with resources.Get "stage.js" | minify | fingerprint }}
+<script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{- end }}
+{{- end }}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

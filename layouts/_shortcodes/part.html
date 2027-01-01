@@ -1,0 +1,7 @@
+{{- /* One part of a stage. w="10" and log="true" set the live figure when the reader gets here. */ -}}
+<section class="part"{{ with .Get "w" }} data-w="{{ . }}"{{ end }}{{ with .Get "log" }} data-log="{{ . }}"{{ end }}>
+{{ with .Get "w" }}<button type="button" class="set" data-w="{{ . }}">W = {{ . }}</button>{{ end }}
+
+{{ .Inner }}
+
+</section>
