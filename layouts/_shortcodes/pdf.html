@@ -1,0 +1,6 @@
+{{- $file := .Page.Resources.Get (.Get 0) -}}
+{{- if not $file }}{{ errorf "%s: %q not found next to the post" .Position (.Get 0) }}{{ end -}}
+<div class="pdf">
+<p><a href="{{ $file.RelPermalink }}">{{ .Get 1 }}</a> <span class="fnt">PDF, {{ div (len $file.Content) 1024 }} KB</span></p>
+<iframe src="{{ $file.RelPermalink }}" title="{{ .Get 1 }}" loading="lazy"></iframe>
+</div>

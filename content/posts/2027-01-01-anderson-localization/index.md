@@ -1,81 +1,89 @@
 ---
-title: "Anderson Localization, Live in Your Browser"
-subtitle: "How disorder traps a quantum particle, in two and three dimensions"
+title: "On Anderson Localization"
+subtitle: "A quantum particle on a disordered lattice in two and three dimensions"
 date: 2027-01-01
 script: anderson.js
 ---
 
-Put a quantum particle on one site of a lattice and let it go. If every site is the same, it spreads out quickly. If every site has its own random energy, it can stay near its starting point forever, even though nothing holds it there. This is **Anderson localization**.[^anderson]
+In a perfect crystal a quantum particle moves freely. In a disordered one it can remain confined near its initial position at all times, although no potential well holds it there. The effect is known as **Anderson localization**.[^anderson]
 
-The figures on this page are simulations. They solve the Schrödinger equation while you watch.
+This note describes the tight-binding model of the effect, its numerical solution, and the results on a square and a cubic lattice. The figures integrate the Schrödinger equation in the browser.
 
 <!--more-->
 
-{{% live "square" 2 %}}
+## Model
 
-Each square is a lattice site. The brighter it is, the more likely you are to find the particle there. The particle starts in the centre, and **W** sets how much the site energies vary.
-
-Start with {{< w 0 >}}. Without disorder the particle runs outward at full speed and bounces off the walls.
-
-At {{< w 2 >}} it scatters, but it still fills the lattice.
-
-At {{< w 5 >}} it is clearly slowed down, and at {{< w 10 >}} it creeps.
-
-At {{< w 20 >}} it hardly leaves. The cloud stops growing after the first moments and then only flickers.
-
-The chart keeps your earlier runs, so you can compare them. The dashed line is a lattice with no disorder and no walls.
-
-Turn on **log scale** at large W. A localized cloud fades by a constant factor per site, which shows up as an even fall in brightness.
-
-{{% /live %}}
-
-## The model
-
-The state is one complex amplitude \(\psi_i\) per site, and the brightness in the figure is the probability:
-
-$$
-p_i(t) = |\psi_i(t)|^2, \qquad \sum_i p_i(t) = 1
-$$
-
-The amplitudes follow the time-dependent Schrödinger equation:
+The lattice has one orthonormal basis state \(|i\rangle\) per site. The state of the particle is given by the amplitudes \(\psi_i(t) = \langle i|\psi(t)\rangle\), which obey the time-dependent Schrödinger equation:
 
 $$
 i\hbar\,\frac{\partial}{\partial t}|\psi(t)\rangle = \hat H\,|\psi(t)\rangle
 $$
 
-The Hamiltonian is Anderson's tight-binding model. The first sum gives each site its energy. The second lets the particle hop between nearest neighbours \(\langle i,j\rangle\):
+The probability of finding the particle on site \(i\) is the squared modulus of the amplitude. The total is conserved because \(\hat H\) is Hermitian:
+
+$$
+p_i(t) = |\psi_i(t)|^2, \qquad \sum_i p_i(t) = 1
+$$
+
+The Hamiltonian is the Anderson tight-binding model. The second sum runs once over each pair of nearest neighbours \(\langle i,j\rangle\):
 
 $$
 \hat H = \sum_i \varepsilon_i\,|i\rangle\langle i| \;-\; V\sum_{\langle i,j\rangle}\bigl(|i\rangle\langle j| + |j\rangle\langle i|\bigr)
 $$
 
-The site energies are drawn once and then stay fixed:
+The site energies \(\varepsilon_i\) are independent, uniformly distributed, and fixed in time. The width \(W\) is the disorder strength:
 
 $$
-\varepsilon_i \in \left[-\tfrac{W}{2},\, \tfrac{W}{2}\right], \quad \text{uniform and independent}
+\varepsilon_i \in \left[-\frac{W}{2},\, \frac{W}{2}\right]
 $$
 
-There is one particle, with no interactions, no magnetic field and no heat bath. The lattice ends in hard walls. I use units where \(\hbar = V = 1\), so W is measured in hops, and time in units of \(\hbar/V\).
+The model assumes a single particle without interactions, spin or magnetic field, nearest-neighbour hopping with one amplitude \(V\), and hard walls. The system is closed, so there is no dephasing and no temperature. The particle starts on the central site. Units are \(\hbar = V = 1\): energies are measured in units of \(V\) and times in units of \(\hbar/V\).
 
-## Why not just diffusion?
+## Interference and diffusion
 
-A classical walker on the same lattice moves by probabilities. Its master equation, with positive rates \(w_{ij}\), can be slow, but it never traps the walker:
+Classical transport on the same lattice is described by a master equation with positive rates \(w_{ij}\). Disorder in the rates can slow the spreading down but cannot stop it:
 
 $$
 \dot p_i = \sum_j w_{ij}\,(p_j - p_i)
 $$
 
-A quantum particle adds **amplitudes** instead. Waves scattered by many random sites can cancel each other, and the cancellation is what stops the particle. So the simulation has to evolve \(\psi\) itself, and square it only for drawing.
+In the quantum problem amplitudes add, not probabilities. Waves scattered by many random sites interfere destructively, and localization is a result of this interference. The simulation therefore evolves \(\psi\) and takes the square only at the end.
 
-## From equation to code
+## Two dimensions
 
-\(\hat H\) is real, so the amplitude splits into two real arrays, \(\psi = a + ib\), that drive each other:
+{{% live "square" 2 %}}
+
+The figure shows a 61 × 61 lattice. The brightness of a site is proportional to \(p_i\), relative to the current maximum. The chart shows the root-mean-square distance \(R\) from the initial site. The dashed line is the result for an infinite clean lattice.
+
+{{< w 0 >}} No disorder. The packet expands at constant speed and is reflected by the walls.
+
+{{< w 2 >}} The packet fills the lattice. The localization length exceeds the system size.
+
+{{< w 5 >}} The expansion is slower, and the packet is still spreading at the end of the run.
+
+{{< w 10 >}} The growth of \(R\) nearly stops at a few lattice spacings.
+
+{{< w 20 >}} The packet occupies only a few sites.
+
+On the logarithmic scale the exponential tails of a localized packet become visible. Four decades are shown.
+
+{{% /live %}}
+
+## Numerical method
+
+Since \(\hat H\) is real, the substitution \(\psi = a + ib\) gives two coupled real equations:
 
 $$
 \dot a = H b, \qquad \dot b = -H a
 $$
 
-Applying \(H\) to an array needs no stored matrix. Each site takes its own energy times its value, minus the sum over its neighbours:
+The matrix is not stored. Its action on a vector is a sum over the nearest neighbours \(\mathrm{nn}(i)\):
+
+$$
+(Hv)_i = \varepsilon_i v_i - V\sum_{j\in \mathrm{nn}(i)} v_j
+$$
+
+In code, neighbours outside the lattice are skipped, which implements the hard walls:
 
 ```js
 let hop = 0;
@@ -88,54 +96,51 @@ if (z < nz - 1) hop += v[i + nxy];
 out[i] = sign * (energies[i] * v[i] - hop);
 ```
 
-The missing neighbours at the edges are the hard walls. Time moves forward with the classic fourth-order Runge–Kutta method, where \(M\) stands for the pair of equations above and \(y = (a, b)\):
+With \(y = (a, b)\) and \(\dot y = My\), time integration uses the fourth-order Runge–Kutta method:
 
 $$
 \begin{aligned}
-k_1 &= M y_n, & k_2 &= M\left(y_n + \tfrac{\Delta t}{2} k_1\right),\\
-k_3 &= M\left(y_n + \tfrac{\Delta t}{2} k_2\right), & k_4 &= M\left(y_n + \Delta t\, k_3\right)
+k_1 &= M y_n\\
+k_2 &= M\left(y_n + \tfrac{\Delta t}{2}\, k_1\right)\\
+k_3 &= M\left(y_n + \tfrac{\Delta t}{2}\, k_2\right)\\
+k_4 &= M\left(y_n + \Delta t\, k_3\right)\\
+y_{n+1} &= y_n + \tfrac{\Delta t}{6}\left(k_1 + 2k_2 + 2k_3 + k_4\right)
 \end{aligned}
 $$
 
-$$
-y_{n+1} = y_n + \tfrac{\Delta t}{6}\,(k_1 + 2k_2 + 2k_3 + k_4)
-$$
-
-The method is stable while the step is small compared with the largest energy, which is at most \(W/2 + 2dV\) in \(d\) dimensions:
+The eigenvalues of \(M\) are \(\pm iE_n\). The method is stable on the imaginary axis up to \(2\sqrt2\), and the norm of \(H\) is bounded by Gershgorin's theorem in \(d\) dimensions:
 
 $$
-\Delta t\,\lVert H\rVert \le 2\sqrt2 \approx 2.83
+\Delta t\,\lVert H\rVert \le 2\sqrt2, \qquad \lVert H\rVert \le \frac{W}{2} + 2dV
 $$
 
-In two dimensions I use \(\Delta t = 0.05\). At W = 20 that gives at most 0.70, four times below the limit. Runge–Kutta loses a tiny amount of probability, so each step ends by scaling the total back to 1.
+For \(\Delta t = 0.05\), \(d = 2\) and \(W = 20\) the product is at most 0.70. The method is not exactly unitary, so the state is normalized after every step.
 
-[The full source](anderson.js) is one file with no libraries.
+The complete source is in [anderson.js](anderson.js).
 
-## How far does it get?
+## Observables
 
-Two numbers under each figure sum up the cloud. **Sites in use** is the participation number. It is 1 for a single site, and equals the number of sites when the cloud is even:
+The participation number, labelled "sites in use" in the figures, equals 1 for a single site and \(N\) for a uniform distribution over \(N\) sites:
 
 $$
 \mathrm{PR} = \frac{1}{\sum_i p_i^2}
 $$
 
-**Radius** is the root-mean-square distance from the start:
+The radius is the root-mean-square distance from the initial site, with \(\mathbf r_i\) the displacement of site \(i\):
 
 $$
 R = \sqrt{\sum_i p_i\,|\mathbf r_i|^2}
 $$
 
-On a clean lattice the radius is known exactly. The speed along each axis is \(v = 2V\sin\,k\), and a particle on a single site holds every \(k\) equally, so \(\langle v^2\rangle = 2V^2\) per axis:
+For \(W = 0\) on an infinite lattice the radius is known exactly. The velocity along each axis is \(2V\sin k\), and a particle on one site is distributed uniformly in \(k\), so the mean square velocity is \(2V^2\) per axis:
 
 $$
-R(t) = \sqrt{2d}\;V\,t
+R(t) = \sqrt{2d}\;V t
 $$
 
-That is the dashed line in the charts. It holds until the front reaches the walls.
+The table gives the mean and standard deviation over 16 disorder realizations on the 61 × 61 lattice at \(t = 50\):
 
-One run is one sample of the disorder, and runs differ. These are averages over 16 of them, on the same 61 × 61 lattice at \(t = 50\):
-
-| W | radius R | sites in use |
+| W | R | PR |
 | --- | --- | --- |
 | 0 | 29.2 | 291 |
 | 2 | 24.0 ± 0.2 | 1810 ± 38 |
@@ -144,62 +149,68 @@ One run is one sample of the disorder, and runs differ. These are averages over 
 | 15 | 2.1 ± 0.8 | 5 ± 3 |
 | 20 | 1.3 ± 0.5 | 3 ± 2 |
 
-An even cloud on this lattice would have \(R \approx 24.9\), so at W = 2 the particle has filled the box.
+A uniform distribution on this lattice has \(R \approx 24.9\). The value for \(W = 0\) is larger because the clean packet is still moving between the walls.
 
-## Why it stays
+## Localized eigenstates
 
-The energy states \(\varphi_n\) are the eigenvectors of \(\hat H\) and \(E_n\) are their energies. For a particle that starts on site \(c\), the exact motion is:
+Let \(\varphi_n\) be the eigenvectors of \(\hat H\) with energies \(E_n\), and let \(c\) be the initial site. The exact solution is:
 
 $$
 \psi_i(t) = \sum_n e^{-iE_n t}\,\varphi_n(i)\,\varphi_n(c)
 $$
 
-If the energy states spread over the whole lattice, the particle can reach any site. With disorder they can instead shrink around a centre \(\mathbf r_n\), over a **localization length** \(\xi\):
+An extended eigenvector has weight on the whole lattice. A localized one decays exponentially from a centre \(\mathbf r_n\) over the localization length \(\xi\):
 
 $$
-|\varphi_n(i)| \sim e^{-|\mathbf r_i - \mathbf r_n|/\xi}
+|\varphi_n(i)| \sim \exp\left(-\frac{|\mathbf r_i - \mathbf r_n|}{\xi}\right)
 $$
 
-Only states centred near the start then contribute, and none of them reaches far. However long you wait, the particle stays within a few \(\xi\) of where it began.
+If all eigenvectors are localized, only those centred within about \(\xi\) of \(c\) contribute, and the packet remains within a few \(\xi\) of the initial site at all times.
 
-Whether that happens depends on the dimension:
+The behaviour depends on the dimension:
 
-- **In two dimensions** every state is localized for any W above zero.[^scaling] But \(\xi\) grows roughly like \(e^{\,\mathrm{const}/W^2}\) at weak disorder, so at W = 2 it is far larger than the lattice and the particle looks free.
-- **In three dimensions** there is a real transition. States in the middle of the band stay extended up to \(W_c \approx 16.5\,V\).[^critical] States near the band edges localize much earlier.
+- **Two dimensions.** All states are localized for every \(W > 0\).[^scaling] The localization length grows roughly as \(\exp(\mathrm{const}/W^2)\) for weak disorder. On a finite lattice the packet then appears delocalized.
+- **Three dimensions.** A mobility edge separates extended and localized states. The band centre localizes last, at \(W_c \approx 16.5\,V\).[^critical] States at the band edges localize at weaker disorder.
 
 ## Three dimensions
 
 {{% live "cube" 6 %}}
 
-This is the same equation on a 21 × 21 × 21 cube. Each dot is a site. Drag to turn it.
+The figure shows a 21 × 21 × 21 lattice with one dot per site. It can be rotated by dragging or with the arrow keys.
 
-At {{< w 6 >}} the particle soon fills the cube. An even cloud has a radius of about 10.5.
+{{< w 6 >}} The packet reaches the uniform distribution, for which \(R \approx 10.5\).
 
-Near the transition, at {{< w 16.5 >}}, there is no sudden change. The cube is small and the run is short, so the transition is smeared out. The starting site also mixes all energies, so some of the cloud stays behind while the rest leaves.
+{{< w 16.5 >}} Close to the critical disorder of the band centre. No sharp change is visible, because both the lattice and the observation time are finite. The initial state also contains all energies, so a part of the packet stays near the origin while the rest spreads.
 
-At {{< w 30 >}} the particle keeps to a few sites.
+{{< w 30 >}} The packet is a few sites wide, and \(\xi\) is of the order of one lattice spacing.
 
-Averaged over 16 runs at \(t = 40\), the radius falls smoothly: 8.7 at W = 10, 6.2 at W = 14, 5.0 at W = 16.5, 3.7 at W = 20 and 2.2 at W = 30.
+The mean radius over 16 realizations at \(t = 40\) decreases smoothly: 8.7 for \(W = 10\), 6.2 for 14, 5.0 for 16.5, 3.7 for 20 and 2.2 for 30.
 
 {{% /live %}}
 
-## Checking the numbers
+## Validation
 
-If you write your own version, start with three sites in a row, with energies 0.4, −0.3 and 0.2. Put the particle in the middle and take one step of \(\Delta t = 0.1\), without rescaling:
+A chain of three sites with \(\varepsilon = (0.4, -0.3, 0.2)\) and the particle initially on the middle site provides a test that can be checked by hand. One step of \(\Delta t = 0.1\) without normalization gives:
 
 ```text
 a = ( 0.00049906   0.98956828  -0.00049911)
 b = ( 0.09964500   0.02989550   0.09965500)
 ```
 
-The code behind these figures gives exactly these digits. On a clean lattice it also follows \(R = 2.000\,t\) in two dimensions and \(R = 2.449\,t\) in three, as the formula says it should.
+The code used for the figures reproduces these values. On the clean lattice it gives \(R = 2.000\,t\) in two dimensions and \(R = 2.449\,t\) in three, in agreement with \(\sqrt{2d}\,Vt\), until the packet reaches the walls.
 
-## What the figures leave out
+## Limitations
 
-- They show \(|\psi|^2\) only. The phase and the momentum are lost when you square.
-- One run is one sample. Any claim with a number in it needs an average over many.
-- A sharp transition needs an endless lattice and endless time. Here you see a crossover.
-- The walls reflect, which matters whenever the cloud reaches them.
+- The figures show \(|\psi|^2\) only. They contain no information on phase or momentum.
+- Each run is one disorder realization. Quantitative statements require an average over many.
+- A sharp transition exists only for infinite size and time. The simulation shows a crossover.
+- Hard walls reflect the packet and affect the late-time values of \(R\) when it reaches them.
+
+## Reference material
+
+The full derivation contains the proof of the clean-lattice result, the accuracy tests, a reference implementation in Python, and an introduction to the Husimi function.
+
+{{< pdf "anderson-localization-derivation.pdf" "Quantum particle on a disordered lattice" >}}
 
 [^anderson]: P. W. Anderson, *Absence of diffusion in certain random lattices*, Phys. Rev. 109, 1492 (1958).
 [^scaling]: E. Abrahams, P. W. Anderson, D. C. Licciardello and T. V. Ramakrishnan, *Scaling theory of localization*, Phys. Rev. Lett. 42, 673 (1979).
