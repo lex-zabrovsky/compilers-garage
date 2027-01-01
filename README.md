@@ -21,8 +21,9 @@ Text starts here. The title is added for you.
 The home page, the archive, the contents list and the RSS feed update themselves.
 
 - **Photos:** make a folder `content/posts/YYYY-MM-DD-slug/` with the post as `index.md` and the images beside it, then write `![Caption](photo.jpg)`. Smaller sizes are made during the build.
-- **Math:** `\( inline \)` or a `$$` block, in LaTeX. It becomes MathML during the build.
+- **Math:** `\( inline \)` or a `$$` block, in LaTeX. Hugo renders it during the build with KaTeX 0.18.4; `static/katex/` holds the matching stylesheet and fonts, so update both together.
 - **Live figures:** put a module beside the post, name it in the post's settings (`script: anderson.js`) and place figures with the `live` shortcode. See the Anderson localization post.
+- **PDF:** put the file beside the post and add `{{< pdf "file.pdf" "Title" >}}`.
 - **Notes:** start a quote with `> [!NOTE]`.
 
 ## Preview and build
