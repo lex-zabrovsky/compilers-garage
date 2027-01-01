@@ -310,13 +310,17 @@ function mount(figure) {
     if (button) setW(button.dataset.w);
   });
   // The reader reached another part of the text. Nothing starts moving by itself under reduced motion.
-  stage.addEventListener('part', ({ detail: { w, log } }) => {
-    if (w === undefined) return;
+  let arrival;
+  const arrive = ({ w, log }) => {
     $('log').checked = log === 'true';
     if (Number(w) === Number($('w').value)) return schedule();
     $('w').value = w;
     playing = !still.matches;
     restart();
+  };
+  stage.addEventListener('part', ({ detail }) => {
+    clearTimeout(arrival);
+    if (detail.w !== undefined) arrival = setTimeout(arrive, 200, { ...detail }); // not for parts that fly past
   });
 
   if (config.d === 3) {

@@ -23,7 +23,7 @@ The home page, the archive, the contents list and the RSS feed update themselves
 - **Photos:** make a folder `content/posts/YYYY-MM-DD-slug/` with the post as `index.md` and the images beside it, then write `![Caption](photo.jpg)`. Smaller sizes are made during the build.
 - **Math:** `\( inline \)` or a `$$` block, in LaTeX. Hugo renders it during the build with KaTeX 0.18.4; `static/katex/` holds the matching stylesheet and fonts, so update both together.
 - **Live figures:** put a module beside the post, name it in the post's settings (`script: anderson.js`) and place the figure with the `live` shortcode in the first part of a stage. See the Anderson localization post.
-- **Stages:** the equation, code, table or figure of the part being read stays in view, on the right or, on small screens, at the top. Write the text in parts, each followed by what it refers to; a part without its own keeps the last one. In a stage with a live figure, `{{% part w="10" %}}` sets its disorder when the reader gets there, and `log="true"` turns on the log scale.
+- **Stages:** on wide screens the equation, code, table or figure of the part being read stays in view on the right. On phones equations are in the text and stay at the top until the next one. Start each part with `{{% part %}}` and put what it refers to after its text; a part without its own keeps the last one. In a stage with a live figure, `{{% part w="10" %}}` sets its disorder when the reader gets there, and `log="true"` turns on the log scale.
 
   ```markdown
   {{% stage %}}
@@ -34,11 +34,9 @@ The home page, the archive, the contents list and the RSS feed update themselves
   $$
   E = mc^2
   $$
-  {{% /part %}}
 
   {{% part %}}
   More text about it.
-  {{% /part %}}
 
   {{% /stage %}}
   ```

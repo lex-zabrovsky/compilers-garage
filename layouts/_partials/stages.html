@@ -1,18 +1,29 @@
-{{- /* Splits every stage of a post into its text and one panel that stays in view. Takes and returns HTML. */ -}}
+{{- /* Splits every stage of a post into its text and one panel that stays in view on wide screens.
+     Small screens get a second copy of each equation, code block and table in the text, in front of the text
+     that follows it, so that an equation can stay at the top until the next one. Takes and returns HTML. */ -}}
 {{- $html := . -}}
 {{- range $stage := findRE `(?s)<div class="stage">.*?<div class="stage-end" hidden></div>\s*</div>` $html -}}
-  {{- $story := "" -}}{{- $views := "" -}}{{- $view := -1 -}}
-  {{- range $i, $part := findRE `(?s)<section class="part".*?</section>` $stage -}}
+  {{- $story := "" -}}{{- $inline := "" -}}{{- $live := "" -}}{{- $views := "" -}}{{- $view := -1 -}}
+  {{- $body := replaceRE `^<div class="stage">|<div class="stage-end" hidden></div>\s*</div>$` "" $stage -}}
+  {{- range $i, $rest := after 1 (split $body `<hr class="part"`) -}}
+    {{- $part := printf `<section class="part"%s</section>` $rest -}}
     {{- $found := findRE `(?s)<div class="(?:math|highlight|wrap)">.*?</div>|<figure data-live.*?</figure>` $part -}}
-    {{- range $found }}{{ $part = replace $part . "" 1 }}{{ end -}}
+    {{- $copies := slice -}}
+    {{- range $found -}}
+      {{- $part = replace $part . "" 1 -}}
+      {{- if hasPrefix . "<figure" }}{{ $live = " has-live" }}{{ else }}{{ $copies = $copies | append . }}{{ end -}}
+    {{- end -}}
     {{- $on := cond (eq $i 0) " data-active" "" -}}
     {{- if $found -}}
       {{- $view = add $view 1 -}}
       {{- $views = printf "%s<div class=\"view\"%s>%s</div>\n" $views $on (delimit $found "\n") -}}
     {{- end -}}
     {{- if lt $view 0 }}{{ errorf "the first part of a stage needs an equation, code, a table or a figure: %s" (truncate 80 (plainify $part)) }}{{ end -}}
-    {{- $story = print $story (replace $part `<section class="part"` (printf `<section class="part" data-view="%d"%s` $view $on) 1) "\n" -}}
+    {{- $part = replaceRE `^<section class="part"([^>]*)>` (printf `<section class="part" data-view="%d"%s$1>%s` $view $on $inline) $part 1 -}}
+    {{- $story = print $story $part "\n" -}}
+    {{- $inline = "" -}}
+    {{- with $copies }}{{ $inline = printf "<div class=\"inline\">%s</div>" (delimit . "\n") }}{{ end -}}
   {{- end -}}
-  {{- $html = replace $html $stage (printf "<div class=\"stage\">\n<div class=\"story\">\n%s</div>\n<div class=\"panel\">\n%s</div>\n</div>" $story $views) 1 -}}
+  {{- $html = replace $html $stage (printf "<div class=\"stage%s\">\n<div class=\"story\">\n%s%s</div>\n<div class=\"panel\">\n%s</div>\n</div>" $live $story $inline $views) 1 -}}
 {{- end -}}
 {{- return $html -}}

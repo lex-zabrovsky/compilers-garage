@@ -9,6 +9,7 @@ const stages = [...document.querySelectorAll('.stage')].map((stage) => ({
   views: [...stage.querySelectorAll('.view')],
   current: 0,
 }));
+for (const s of stages) s.first = s.views.map((_, i) => s.parts.find((part) => Number(part.dataset.view) === i));
 
 function update() {
   for (const s of stages) {
@@ -16,6 +17,8 @@ function update() {
     if (box.bottom < 0 || box.top > innerHeight) continue;
     const top = narrow.matches ? s.panel.getBoundingClientRect().bottom : 0;
     const line = top + 0.4 * (innerHeight - top);
+    // Equations join the panel as the text that introduces them comes into view
+    s.views.forEach((view, i) => view.toggleAttribute('data-ahead', i > 0 && s.first[i].getBoundingClientRect().top > 0.85 * innerHeight));
     const next = Math.max(0, s.parts.findLastIndex((part) => part.getBoundingClientRect().top <= line));
     if (next === s.current) continue;
     s.current = next;
@@ -28,10 +31,11 @@ function update() {
 
 /** A panel that would not fit in the window shows one view at a time. */
 function measure() {
-  for (const { panel, parts } of stages) {
+  for (const { stage, panel, parts } of stages) {
     panel.classList.remove('single');
     panel.classList.toggle('single', panel.offsetHeight > innerHeight - 40);
-    // Room under the last part, so that the panel has not left when that part is read
+    if (!stage.matches('.has-live')) continue;
+    // Room under the last part, so that the figure has not left when that part is read
     parts.at(-1).style.minHeight = narrow.matches ? '' : `${Math.max(0, panel.offsetHeight - 0.3 * innerHeight)}px`;
   }
   update();
