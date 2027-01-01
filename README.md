@@ -2,7 +2,7 @@
 
 Lex Zabrovsky's blog: <https://lex-zabrovsky.github.io/compilers-garage/>
 
-Built with [Hugo](https://gohugo.io/installation/), one program with nothing else to install. There is no JavaScript on the site.
+Built with [Hugo](https://gohugo.io/installation/), one program with nothing else to install. JavaScript is loaded only by posts that have live figures.
 
 ## Write
 
@@ -21,6 +21,8 @@ Text starts here. The title is added for you.
 The home page, the archive, the contents list and the RSS feed update themselves.
 
 - **Photos:** make a folder `content/posts/YYYY-MM-DD-slug/` with the post as `index.md` and the images beside it, then write `![Caption](photo.jpg)`. Smaller sizes are made during the build.
+- **Math:** `\( inline \)` or a `$$` block, in LaTeX. It becomes MathML during the build.
+- **Live figures:** put a module beside the post, name it in the post's settings (`script: anderson.js`) and place figures with the `live` shortcode. See the Anderson localization post.
 - **Notes:** start a quote with `> [!NOTE]`.
 
 ## Preview and build

@@ -20,6 +20,11 @@
 {{- with resources.Get "main.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
 {{- end }}
+{{- with .Params.script }}
+{{- with $.Resources.Get . | fingerprint }}
+<script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{- end }}
+{{- end }}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
